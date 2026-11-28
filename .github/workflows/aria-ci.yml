@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - engineering/aria-preserve-all-capabilities-2026-11-19
+      - feature/owner-ai-command-center-integrated
 
 permissions:
   contents: read
