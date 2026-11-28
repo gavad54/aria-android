@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>مرکز مالک و فرماندهی هوش مصنوعی ARIA</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#e8eefc;background:#0b1020}*{box-sizing:border-box}body{margin:0;padding:16px}.wrap{max-width:1100px;margin:auto}.card{background:#151d32;border:1px solid #2a3858;border-radius:14px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}h1,h2{margin:0 0 12px}p,.muted{color:#a9b6d1;line-height:1.8;font-size:13px}input,textarea,select,button{width:100%;font:inherit;border-radius:8px;padding:10px;border:1px solid #3a4b70;background:#0e1629;color:#fff;margin:5px 0}button{background:#315de8;border:0;font-weight:bold;cursor:pointer}button.secondary{background:#34415e}button.warn{background:#805b18}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c7dcff;font-size:12px;max-height:360px;overflow:auto}.hidden{display:none}.status{padding:9px;border-radius:8px;background:#101a2e;margin:8px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{width:auto;flex:1;min-width:130px}.tag{display:inline-block;background:#24375d;padding:5px 9px;border-radius:20px;font-size:11px;margin:3px}
+</style>
+<script src="/owner-center.js" defer></script>
+</head>
+<body><main class="wrap">
+<h1>مرکز مدیریت مالک و فرماندهی هوش مصنوعی ARIA</h1>
+<p>این مرکز مختص محصول ARIA است. ثبت ماژول و موتور درآمدی ابتدا پیش‌نویس است. فعال‌سازی و تغییرات حساس فقط با تأیید صریح مالک انجام می‌شود. هوش مصنوعی در این نسخه تشخیصی است و مستقلاً در تولید تغییری اعمال نمی‌کند.</p>
+<section class="card">
+<h2>اتصال امن مالک</h2><p>پس از ورود به حساب ARIA، توکن نشست همان حساب را وارد کنید. دسترسی فقط برای شناسه‌های ثبت‌شده در فهرست مالک مجاز است.</p>
+<input id="token" type="password" autocomplete="off" placeholder="توکن نشست ARIA">
+<div class="actions"><button id="connect">اتصال و بارگذاری</button><button id="disconnect" class="secondary">قطع اتصال</button></div>
+<div id="identity" class="status" role="status">هنوز متصل نشده‌اید.</div>
+</section>
+<section id="panel" class="hidden">
+<div class="grid">
+<section class="card"><h2>خلاصه مدیریت مالک</h2><div id="summary"></div><button id="refresh" class="secondary">به‌روزرسانی اطلاعات</button></section>
+<section class="card"><h2>فرماندهی هوش مصنوعی</h2><p>تحلیل وابستگی‌ها و ثبت یافته‌ها؛ بدون انتشار، حذف داده یا تغییر خودکار محیط تولید.</p><div class="actions"><button id="analyze">اجرای تحلیل</button><button id="findings" class="secondary">یافته‌های قبلی</button></div><pre id="aiResult"></pre></section>
+</div>
+<div class="grid">
+<section class="card"><h2>افزودن ماژول</h2><input id="moduleKey" placeholder="شناسه یکتا مانند ai-reporting"><input id="moduleName" placeholder="نام ماژول"><textarea id="moduleDesc" placeholder="شرح و کاربرد ماژول"></textarea><input id="moduleCategory" placeholder="دسته‌بندی"><input id="moduleDeps" placeholder="وابستگی‌ها با ویرگول"><button id="addModule">ثبت ماژول به‌صورت پیش‌نویس</button></section>
+<section class="card"><h2>افزودن موتور درآمدی</h2><input id="engineKey" placeholder="شناسه یکتا مانند premium-reports"><input id="engineName" placeholder="نام موتور درآمدی"><input id="engineModel" placeholder="مدل درآمد: subscription / commission / one_time"><input id="engineUnit" placeholder="واحد قیمت‌گذاری"><input id="engineModules" placeholder="شناسه ماژول‌های مرتبط با ویرگول"><button id="addEngine">ثبت موتور به‌صورت پیش‌نویس</button></section>
+</div>
+<div class="grid">
+<section class="card"><h2>تغییر وضعیت ماژول</h2><input id="moduleStatusKey" placeholder="شناسه دقیق ماژول"><select id="moduleStatus"><option value="validating">ارسال برای اعتبارسنجی</option><option value="enabled">فعال‌سازی پس از تأیید مالک</option><option value="suspended">تعلیق</option><option value="deprecated">بازنشسته‌سازی</option></select><button id="setModuleStatus">ثبت تغییر وضعیت</button></section>
+<section class="card"><h2>تغییر وضعیت موتور درآمدی</h2><input id="engineStatusKey" placeholder="شناسه دقیق موتور"><select id="engineStatus"><option value="validating">ارسال برای اعتبارسنجی</option><option value="enabled">فعال‌سازی پس از تأیید مالک</option><option value="suspended">تعلیق</option><option value="deprecated">بازنشسته‌سازی</option></select><button id="setEngineStatus">ثبت تغییر وضعیت</button></section>
+</div>
+<div class="grid"><section class="card"><h2>فهرست ماژول‌ها</h2><pre id="modules"></pre></section><section class="card"><h2>موتورهای درآمدی</h2><pre id="engines"></pre></section></div>
+<section class="card"><h2>سجل ممیزی مالک</h2><pre id="audit"></pre></section>
+</section></main></body></html>
