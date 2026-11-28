@@ -35,3 +35,12 @@ test("module activation requires explicit owner approval", async () => {
   const handled=await handleOwnerCenter(request("PATCH",{status:"enabled"}),res,new URL("http://localhost/api/owner/modules/new-module"),pool,{sub:"42"});
   assert.equal(handled,true); assert.equal(res.status,409); assert.equal(JSON.parse(res.body).error,"فعال‌سازی نیازمند تأیید صریح مالک است."); assert.equal(queries,0);
 });
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+test("owner dashboard uses a same-origin external script compatible with the application CSP", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "owner-center.html"), "utf8");
+  assert.match(html, /<script src="\/owner-center\.js" defer><\/script>/);
+  assert.doesNotMatch(html, /<script>\s*[^<]/);
+});
