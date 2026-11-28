@@ -2,25 +2,26 @@
 
 ## TDD red
 
-- Test commit: `5b04f083d3cb4294506ca667a84bd4369011f224`
-- Observed CI run: `46189952182`
+- Regression tests were introduced before the owner API implementation.
+- Observed red run: `46189952182` on the deliberate no-op handler.
 - Result: 982 tests, 978 passed, 4 failed, 0 skipped.
-- The four new owner-access/approval assertions failed against the deliberate no-op handler stub. Existing application/catalog tests passed. This was the expected behavioral red state, not a missing import or syntax error.
+- All four new owner access/profile/approval assertions failed against the no-op handler. The existing catalog and application suite passed; the failure was the missing behavior, not a syntax or import problem.
 
-## TDD green
+## TDD green — final integrated revision
 
-- Integrated implementation commit at first green: `3e72c36e7c7d8295e2256b9fc6afd0c60eb9dc6b`
-- Observed CI runs: ARIA CI `46190127646`; ARIA Web Catalog CI `46190127584`.
-- ARIA CI: 982 passed, 0 failed, 0 skipped.
-- Web Catalog CI: 982 passed, 0 failed, 0 skipped.
-- Production dependency audit: 0 vulnerabilities at that run.
-- Follow-up CSP regression coverage and documentation were added afterward; their final commit must be verified by a fresh CI run before claiming final green.
+- Final verified code/test head before this documentation-only refresh: `3e1d123c1d849b714a6de8fac4037f07031370b3`.
+- ARIA CI run: `46190543783` — 986 passed, 0 failed, 0 skipped.
+- ARIA Web Catalog CI run: `46190549007` — 986 passed, 0 failed, 0 skipped.
+- Production dependency audit: 0 vulnerabilities.
+- Owner tests cover allowlist authorization, unauthorized rejection, owner profile, explicit approval, draft module creation, missing revenue-module links, dependency diagnostics, and CSP-compatible dashboard assets.
+- Existing 201-module registry and 193 module-specific execution-profile test remain in the preserved runtime tree.
 
 ## Implementation boundaries
 
-- Owner API is mounted into the preserved ARIA runtime; existing 201-module registry and 193 module-specific execution-profile test remain in the same application tree.
-- Owner access is restricted by the existing ARIA JWT plus `ARIA_OWNER_USER_IDS` allowlist.
-- Owner registries and audit/findings tables are initialized with the product database.
-- Dashboard JavaScript is served from the same origin to comply with the application's `script-src 'self'` policy.
-- AI analysis is deterministic dependency diagnostics only. No production code changes, deployments, billing, or external side effects are performed automatically.
-- PostgreSQL live runtime, owner login in the deployed environment, backup/restore, Android release, and UAT remain separate gates and are not claimed as verified here.
+- Owner APIs are mounted into the full ARIA server; the reduced scaffold server from superseded PR #8 is not used.
+- Owner access requires the existing ARIA JWT plus the `ARIA_OWNER_USER_IDS` allowlist.
+- Owner registries, audit events and diagnostic findings are initialized in the ARIA PostgreSQL database.
+- Dashboard JavaScript is external and same-origin to comply with `script-src 'self'`.
+- AI analysis is deterministic dependency diagnostics only. It is not yet full infrastructure monitoring or model-based root-cause analysis.
+- No automatic production changes, deployment, payments or external side effects are enabled.
+- Live PostgreSQL, production owner identity, backup/restore, native Android build/sign/install and UAT remain separate release gates.
