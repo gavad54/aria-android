@@ -8,6 +8,7 @@ const jwt = require("jsonwebtoken");
 const {Pool}=require("pg");
 const {databaseSslConfig}=require("./db-config");
 const {inspectRuntimeReadiness}=require("./backend/runtime-readiness.cjs");
+const {initOwnerCenter,handleOwnerCenter}=require("./owner-command-center");
 const {ENGINE_IDS,PLATFORM_CAPABILITIES}=require("./backend/integrations/pivand/index.cjs");
 const root=__dirname;
 const bridgeManifest=JSON.parse(fs.readFileSync(path.join(root,"backend/data/aria_web_catalog_bridge.json"),"utf8"));
@@ -176,6 +177,7 @@ async function initDb(){
    id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES aria_users(id) ON DELETE CASCADE,prompt TEXT NOT NULL,page JSONB NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
   await pool.query("CREATE INDEX IF NOT EXISTS aria_pages_user_updated_idx ON aria_pages(user_id,updated_at DESC)");
+  await initOwnerCenter(pool);
   dbConnected=true;return true;
  })().catch(err=>{dbInitPromise=null;dbConnected=false;throw err;});
  return dbInitPromise;
@@ -417,6 +419,7 @@ async function handle(req,res,url){
   }else plan.saved=false;
   return json(res,200,{ok:true,plan});
  }
+ const ownerHandled=await handleOwnerCenter(req,res,url,pool,authUser(req));if(ownerHandled)return;
  if(url.pathname.startsWith("/api/"))return json(res,404,{error:"مسیر API پیدا نشد."});
  if(req.method!=="GET"&&req.method!=="HEAD")return json(res,405,{error:"روش درخواست پشتیبانی نمی‌شود."});
  let requested;try{requested=decodeURIComponent(url.pathname==="/"?"/index.html":url.pathname);}catch{return json(res,400,{error:"مسیر نامعتبر است."});}

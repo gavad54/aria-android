@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test --test-concurrency=1 test/*.test.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node --check owner-command-center.js && node --check owner-center.js && node --check backend/aria_expansion_runtime.cjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
