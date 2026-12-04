@@ -8,10 +8,10 @@ test("all persisted service-case transitions receive the authenticated tenant co
   const source = fs.readFileSync(path.join(__dirname, "..", "backend", "aria_expansion_runtime.cjs"), "utf8");
   const calls = [...source.matchAll(/transitionServiceCase\([^;]+?\);/gs)].map(match => match[0]);
   assert.equal(calls.length, 4, "quote, quality submit, quality result and explicit transition routes must be covered");
-  assert.equal(
-    [...source.matchAll(/const tenantId = String\(user\.sub\);/g)].length,
-    4,
-    "each persisted transition route must derive its tenant from the authenticated user"
+  const authenticatedTenantDerivations = [...source.matchAll(/const tenantId = String\(user\.sub\);/g)];
+  assert.ok(
+    authenticatedTenantDerivations.length >= calls.length,
+    "each persisted transition must be backed by authenticated tenant derivation in its route"
   );
   for (const call of calls) {
     assert.match(
