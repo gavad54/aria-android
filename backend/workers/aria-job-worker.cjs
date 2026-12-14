@@ -167,6 +167,9 @@ function createWorker(options = {}) {
     }
     const timer = setInterval(() => {
       queue.renewLease(job.id, workerId, leaseMs).catch(error => logger.error("worker_lease_renewal_failed", { jobId: job.id, error: error.message }));
+      if (typeof queue.heartbeatWorker === "function") {
+        queue.heartbeatWorker(workerId).catch(error => logger.error("worker_heartbeat_failed", { workerId, error: error.message }));
+      }
     }, Math.max(1_000, Math.floor(leaseMs / 3)));
     if (typeof timer.unref === "function") timer.unref();
     try {
