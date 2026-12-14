@@ -10,13 +10,22 @@
 - Node.js مطابق نسخه ثبت‌شده در `package.json`.
 - PostgreSQL اختصاصی ARIA.
 - حساب دیتابیس مجزا با حداقل مجوزهای لازم برای جدول‌های صف و heartbeat؛ از حساب superuser استفاده نکنید.
-- `DATABASE_URL` باید فقط به دیتابیس ARIA اشاره کند و در مخزن یا گزارش‌ها ثبت نشود.
+- `WORKER_DATABASE_URL`: اتصال runtime با نقش اختصاصی Worker و حداقل مجوز؛ حساب API یا superuser نباشد.
+- `MIGRATION_DATABASE_URL`: اتصال موقت مسئول دیتابیس برای اجرای migration توسعه پس از تأیید مالک.
 
 ## آماده‌سازی دستی دیتابیس توسعه
 پس از بازبینی SQL و تأیید مالک برای دیتابیس توسعه ARIA، از ریشه مخزن اجرا کنید:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/workers/migrations/001_aria_worker_queue.sql
+psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/workers/migrations/001_aria_worker_queue.sql
+```
+
+پس از ایجاد نقش runtime با secret manager، فقط این مجوزها را بدهید:
+
+```sql
+GRANT USAGE ON SCHEMA public TO aria_worker_runtime;
+GRANT SELECT, INSERT, UPDATE ON aria_worker_jobs TO aria_worker_runtime;
+GRANT SELECT, INSERT, UPDATE ON aria_worker_instances TO aria_worker_runtime;
 ```
 
 این migration در startup خودکار اجرا نمی‌شود. روی Production اجرا نکنید.
@@ -29,7 +38,7 @@ ARIA_WORKER_ENABLED=true npm run worker:aria
 ```
 
 متغیرهای لازم:
-- `DATABASE_URL`: اتصال دیتابیس اختصاصی ARIA.
+- `WORKER_DATABASE_URL`: اتصال دیتابیس اختصاصی ARIA.
 - `ARIA_WORKER_ENABLED=true`: فعال‌سازی صریح Worker.
 - `ARIA_WORKER_ID`: شناسه اختیاری و یکتای نمونه Worker.
 
