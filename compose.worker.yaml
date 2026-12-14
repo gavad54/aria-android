@@ -1,0 +1,27 @@
+services:
+  aria-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    environment:
+      ARIA_WORKER_ENABLED: "true"
+      ARIA_WORKER_ID: ${ARIA_WORKER_ID:-aria-worker-compose-1}
+      WORKER_DATABASE_URL: ${WORKER_DATABASE_URL:?Set WORKER_DATABASE_URL for the ARIA worker role}
+      DATABASE_SSL: ${WORKER_DATABASE_SSL:-false}
+      DATABASE_SSL_CA: ${WORKER_DATABASE_SSL_CA:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "backend/workers/healthcheck.cjs"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
