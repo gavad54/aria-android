@@ -30,6 +30,22 @@ GRANT SELECT, INSERT, UPDATE ON aria_worker_instances TO aria_worker_runtime;
 
 این migration در startup خودکار اجرا نمی‌شود. روی Production اجرا نکنید.
 
+از ریشه مخزن یک فایل محلی بسازید (و مقدار نمونه را با دادهٔ واقعی محیط توسعه جایگزین کنید):
+
+```bash
+cp .env.worker.example .env.worker
+```
+
+پس از اجرای migration و ساخت نقش محدود runtime، سرویس کانتینری مستقل را اجرا کنید:
+
+```bash
+docker compose --env-file .env.worker -f compose.worker.yaml config -q
+docker compose --env-file .env.worker -f compose.worker.yaml up -d --build
+docker compose --env-file .env.worker -f compose.worker.yaml ps
+```
+
+کانتینر با کاربر غیرریشه اجرا می‌شود، پورت عمومی ندارد، filesystem فقط‌خواندنی دارد و heartbeat healthcheck دارد. سیاست restart فقط خروج فرایند را پوشش می‌دهد؛ healthcheck وضعیت را گزارش می‌کند و به‌تنهایی کانتینر unhealthy را restart نمی‌کند. برای واکنش خودکار به unhealthy باید مانیتورینگ/supervisor میزبان تنظیم شود.
+
 ## اجرای مستقل
 از ریشه مخزن:
 
