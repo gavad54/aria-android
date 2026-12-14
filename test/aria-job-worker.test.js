@@ -74,3 +74,27 @@ test("worker permanently rejects a job without a registered handler", async () =
   assert.equal(await worker.processOne(), true);
   assert.deepEqual(events, [{ id: "job-3", error: "JOB_HANDLER_NOT_REGISTERED", permanent: true }]);
 });
+
+test("worker refreshes its instance heartbeat while a long-running job is active", async () => {
+  const events = [];
+  const job = { id: "job-heartbeat", job_type: "diagnostic.ping", payload: {}, attempts: 1, max_attempts: 5 };
+  const queue = {
+    claimNext: async () => job,
+    heartbeatWorker: async () => events.push("heartbeat"),
+    stopWorker: async () => events.push("stopped"),
+    renewLease: async () => events.push("lease"),
+    complete: async () => events.push("complete"),
+    fail: async () => { throw new Error("unexpected failure"); }
+  };
+  const worker = createWorker({
+    queue, workerId: "aria-heartbeat-test", leaseMs: 3000,
+    handlers: { "diagnostic.ping": async () => new Promise(resolve => setTimeout(() => resolve({ ok: true }), 1500)) },
+    logger: { info() {}, error() {} }
+  });
+  const controller = new AbortController();
+  const abortTimer = setTimeout(() => controller.abort(), 1200);
+  await worker.run({ signal: controller.signal });
+  clearTimeout(abortTimer);
+  assert.ok(events.filter(event => event === "heartbeat").length >= 3, "heartbeat must refresh during active processing");
+  assert.ok(events.includes("lease"), "active job lease must renew while processing");
+});
