@@ -9,10 +9,10 @@ async function main() {
   if (process.env.ARIA_WORKER_ENABLED !== "true") {
     throw new Error("ARIA_WORKER_DISABLED: set ARIA_WORKER_ENABLED=true only in an approved ARIA worker environment");
   }
-  if (!process.env.DATABASE_URL) throw new Error("ARIA_WORKER_DATABASE_URL_REQUIRED");
+  if (!process.env.WORKER_DATABASE_URL) throw new Error("ARIA_WORKER_DATABASE_URL_REQUIRED");
 
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: process.env.WORKER_DATABASE_URL,
     ssl: databaseSslConfig(),
     max: 3,
     application_name: "aria-independent-worker"
