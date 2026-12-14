@@ -1,11 +1,12 @@
 "use strict";
 const { Pool } = require("pg");
+const { databaseSslConfig } = require("../../db-config");
 
 async function main() {
   const connectionString = process.env.WORKER_DATABASE_URL;
   const workerId = process.env.ARIA_WORKER_ID;
   if (!connectionString || !workerId) throw new Error("WORKER_HEALTHCHECK_CONFIG_REQUIRED");
-  const pool = new Pool({ connectionString, max: 1, connectionTimeoutMillis: 3000, application_name: "aria-worker-healthcheck" });
+  const pool = new Pool({ connectionString, ssl: databaseSslConfig(), max: 1, connectionTimeoutMillis: 3000, application_name: "aria-worker-healthcheck" });
   try {
     const result = await pool.query(
       "SELECT last_heartbeat_at FROM aria_worker_instances WHERE worker_id = $1 AND status = 'running'",
