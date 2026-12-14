@@ -2,7 +2,7 @@ name: ARIA CI
 
 on:
   pull_request:
-    branches: [main, engineering/aria-functional-redesign-2026-11-19, engineering/aria-preserve-all-capabilities-2026-11-19]
+    branches: [main, engineering/aria-functional-redesign-2026-11-19, engineering/aria-preserve-all-capabilities-2026-11-19, architecture/final-five-apps-preservation-base-20261204]
   push:
     branches:
       - main
@@ -19,6 +19,22 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: worker_test
+          POSTGRES_PASSWORD: worker_test
+          POSTGRES_DB: worker_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U worker_test -d worker_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      WORKER_TEST_DATABASE_URL: postgres://worker_test:worker_test@localhost:5432/worker_test
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -34,5 +50,13 @@ jobs:
         run: |
           npm run check
           node --check backend/aria_expansion_runtime.cjs
+      - name: Validate isolated worker container
+        env:
+          WORKER_DATABASE_URL: postgres://aria_worker:placeholder@localhost:5432/aria_worker
+        run: |
+          docker compose -f compose.worker.yaml config -q
+          docker build -f Dockerfile.worker -t aria-worker-ci .
       - name: API and registry tests
         run: npm test
+      - name: PostgreSQL worker queue integration tests
+        run: node test/aria-worker-postgres.integration.js
