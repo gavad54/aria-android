@@ -50,6 +50,12 @@ jobs:
         run: |
           npm run check
           node --check backend/aria_expansion_runtime.cjs
+      - name: Validate isolated worker container
+        env:
+          WORKER_DATABASE_URL: postgres://aria_worker:placeholder@localhost:5432/aria_worker
+        run: |
+          docker compose -f compose.worker.yaml config -q
+          docker build -f Dockerfile.worker -t aria-worker-ci .
       - name: API and registry tests
         run: npm test
       - name: PostgreSQL worker queue integration tests
