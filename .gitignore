@@ -11,3 +11,6 @@ local.properties
 *.keystore
 keystore.properties
 .env
+
+# Local worker credentials
+.env.worker
