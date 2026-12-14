@@ -21,8 +21,9 @@ async function main() {
   const migration = fs.readFileSync(path.join(__dirname, "../backend/workers/migrations/001_aria_worker_queue.sql"), "utf8");
   await pool.query(migration);
   try {
-    const first = await enqueue({ dedupeKey: "aria-it-dedupe-" + randomUUID() });
-    const duplicate = await enqueue({ dedupeKey: first.dedupe_key || "aria-it-unused-" + randomUUID() });
+    const dedupeKey = "aria-it-dedupe-" + randomUUID();
+    const first = await enqueue({ dedupeKey });
+    const duplicate = await enqueue({ dedupeKey });
     assert.equal(duplicate.id, first.id, "duplicate dedupe key must return the original job");
     const dedupeClaim = await queue.claimNext(workerIds[0], 5000);
     assert.equal(dedupeClaim.id, first.id);
